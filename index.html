@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>NEXORA | Digital Universe</title>
+<style>
+:root {
+ --bg:#090b16;--panel:#151b30;--line:#29314e;
+ --text:#f4f5ff;--muted:#929bb8;
+ --purple:#8b7cff;--blue:#35d9e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top right,#282052,transparent 40%),var(--bg);color:var(--text);font-family:Arial,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{padding:25px 17px;border-right:1px solid var(--line);background:#090d1b}
+.brand{font-size:23px;font-weight:900;letter-spacing:3px;margin-bottom:35px}
+.logo{display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--blue));color:#080b18;width:38px;height:38px;border-radius:12px;margin-right:8px}
+.nav{display:grid;gap:8px}
+.nav button{background:transparent;border:0;padding:13px;text-align:left;border-radius:10px;color:var(--muted)}
+.nav button:hover,.nav button.active{background:#272448;color:white}
+main{padding:30px;max-width:1450px;width:100%;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+header h1{font-size:30px;margin:5px 0}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--blue);font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.hero{padding:38px;border-radius:22px;background:linear-gradient(110deg,#29215b,#132d42);border:1px solid #514b91;margin-bottom:22px}
+.hero h2{font-size:42px;margin:13px 0}
+.hero p{color:#c5c9e2;max-width:500px;line-height:1.7}
+.btn{background:linear-gradient(110deg,var(--purple),#539cff);border:0;padding:12px 18px;border-radius:10px;font-weight:bold}
+.panel,.stat,.tool{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:19px}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.stat small{color:var(--muted)}
+.number{font-size:30px;font-weight:bold;margin-top:12px}
+.tools{grid-template-columns:repeat(3,1fr)}
+.tool{cursor:pointer}
+.tool:hover{border-color:var(--purple);transform:translateY(-2px)}
+.tool h3{margin-bottom:5px}
+.tool p{font-size:13px;color:var(--muted)}
+.field{width:100%;padding:13px;background:#0b1020;border:1px solid var(--line);border-radius:10px;color:white;outline:none}
+.field:focus{border-color:var(--purple)}
+.task{display:flex;align-items:center;gap:12px;background:#0d1324;border:1px solid var(--line);padding:13px;border-radius:10px;margin-top:9px}
+.task span{flex:1}
+.task.done span{text-decoration:line-through;color:gray}
+.delete{background:transparent;border:0;color:#ff8295}
+.notes{grid-template-columns:repeat(3,1fr)}
+.note{background:#171d34;padding:16px;border:1px solid var(--line);border-radius:12px;white-space:pre-wrap}
+.note p{color:#abb3cd;font-size:13px}
+.clock{text-align:center;font-size:85px;font-weight:bold;margin:25px}
+.timer{text-align:center;padding:35px}
+.muted{color:var(--muted)}
+.mobile{display:none}
+@media(max-width:800px){
+ .app{display:block}
+ aside{display:none}
+ main{padding:20px 14px 95px}
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .tools,.notes{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:25px}
+ .hero h2{font-size:32px}
+ .mobile{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around;background:#101529;padding:12px 3px;border-top:1px solid var(--line);z-index:5}
+ .mobile button{background:none;border:0;color:#b8bddd;font-size:11px}
+ .clock{font-size:65px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside>
+ <div class="brand"><span class="logo">N</span>NEXORA</div>
+ <div class="eyebrow">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" onclick="go('home',this)">⌂ Overview</button>
+  <button onclick="go('tasks',this)">✓ My Tasks</button>
+  <button onclick="go('notes',this)">▤ Notes</button>
+  <button onclick="go('focus',this)">◷ Focus Room</button>
+  <button onclick="go('explore',this)">✧ Explore</button>
+  <button onclick="go('settings',this)">⚙ Settings</button>
+ </nav>
+ <p class="muted" style="margin-top:60px;font-size:12px">NEXORA PERSONAL EDITION</p>
+</aside>
+
+<main>
+<header>
+ <div>
+  <div class="eyebrow">YOUR DIGITAL UNIVERSE</div>
+  <h1 id="greeting">Welcome to NEXORA</h1>
+ </div>
+ <div class="muted" id="date"></div>
+</header>
+
+<section class="page active" id="home">
+ <div class="hero">
+  <div class="eyebrow">PERSONAL COMMAND CENTRE</div>
+  <h2>Make space for<br>what matters.</h2>
+  <p>Your ideas, plans and progress, organised in one powerful digital space.</p>
+  <button class="btn" onclick="go('tasks')">Open Workspace →</button>
+ </div>
+
+ <div class="grid stats">
+  <div class="stat"><small>TOTAL TASKS</small><div class="number" id="total">0</div></div>
+  <div class="stat"><small>COMPLETED</small><div class="number" id="completed">0</div></div>
+  <div class="stat"><small>SAVED NOTES</small><div class="number" id="noteCount">0</div></div>
+  <div class="stat"><small>PROGRESS</small><div class="number" id="progress">0%</div></div>
+ </div>
+
+ <h3>Quick launch</h3>
+ <div class="grid tools">
+  <div class="tool" onclick="go('tasks')"><h2>✓</h2><h3>Task Manager</h3><p>Organise your plans.</p></div>
+  <div class="tool" onclick="go('notes')"><h2>✎</h2><h3>My Notebook</h3><p>Save your ideas.</p></div>
+  <div class="tool" onclick="go('focus')"><h2>◷</h2><h3>Focus Room</h3><p>Manage your time.</p></div>
+ </div>
+</section>
+
+<section class="page" id="tasks">
+ <div class="eyebrow">STAY PRODUCTIVE</div>
+ <h2>My Tasks</h2>
+ <p class="muted">What do you want to accomplish?</p>
+ <div class="panel">
+  <form id="taskForm" style="display:flex;gap:10px;flex-wrap:wrap">
+   <input class="field" id="taskInput" placeholder="Enter a task..." required style="flex:1;min-width:180px">
+   <button class="btn">+ Add Task</button>
+  </form>
+  <div id="taskList" style="margin-top:15px"></div>
+ </div>
+</section>
+
+<section class="page" id="notes">
+ <div class="eyebrow">YOUR IDEAS</div>
+ <h2>My Notebook</h2>
+ <div class="panel">
+  <form id="noteForm">
+   <input class="field" id="noteTitle" placeholder="Note title" required>
+   <br><br>
+   <textarea class="field" id="noteBody" placeholder="Write your ideas..." required></textarea>
+   <br><br>
+   <button class="btn">Save Note</button>
+  </form>
+ </div>
+ <br>
+ <div class="grid notes" id="noteList"></div>
+</section>
+
+<section class="page" id="focus">
+ <div class="eyebrow">PROTECT YOUR ATTENTION</div>
+ <h2>Focus Room</h2>
+ <div class="panel timer">
+  <p class="muted" id="timerLabel">FOCUS SESSION</p>
+  <div class="clock" id="clock">25:00</div>
+  <button class="btn" id="start" onclick="toggleTimer()">▶ Start</button>
+  <button class="btn" onclick="resetTimer()">↻ Reset</button>
+  <p>
+   <button class="btn" onclick="setTime(25)">25 minutes</button>
+   <button class="btn" onclick="setTime(15)">15 minutes</button>
+   <button class="btn" onclick="setTime(5)">5 minutes</button>
+  </p>
+  <p class="muted">One thing at a time. You've got this.</p>
+ </div>
+</section>
+
+<section class="page" id="explore">
+ <div class="eyebrow">DISCOVER SOMETHING NEW</div>
+ <h2>Explore Tools</h2>
+ <div class="grid tools">
+  <div class="tool"><h2>⌗</h2><h3>Calculator</h3><input class="field" id="calc" placeholder="Example: 20 + 5"><button class="btn" onclick="calculate()">Calculate</button><p id="result"></p></div>
+  <div class="tool"><h2>✧</h2><h3>Idea Generator</h3><p id="idea">Need some inspiration?</p><button class="btn" onclick="idea()">Generate Idea</button></div>
+  <div class="tool"><h2>❝</h2><h3>Inspiration</h3><p id="quote">Your daily motivation.</p><button class="btn" onclick="inspire()">Get Inspiration</button></div>
+ </div>
+</section>
+
+<section class="page" id="settings">
+ <div class="eyebrow">PERSONALISE YOUR SPACE</div>
+ <h2>Settings</h2>
+ <div class="panel">
+  <h3>Workspace name</h3>
+  <input class="field" id="workspace" placeholder="Your workspace name">
+  <br><br>
+  <button class="btn" onclick="saveName()">Save Name</button>
+  <hr style="border-color:var(--line);margin:25px 0">
+  <h3>Your information</h3>
+  <p class="muted">Your tasks and notes are saved locally in this browser.</p>
+  <button class="btn" onclick="exportData()">Export My Data</button>
+  <button class="btn" onclick="clearData()">Clear Data</button>
+ </div>
+</section>
+
+</main>
+</div>
+
+<nav class="mobile">
+ <button onclick="go('home')">⌂<br>Home</button>
+ <button onclick="go('tasks')">✓<br>Tasks</button>
+ <button onclick="go('notes')">▤<br>Notes</button>
+ <button onclick="go('focus')">◷<br>Focus</button>
+ <button onclick="go('explore')">✧<br>Explore</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+let tasks=JSON.parse(localStorage.getItem('nx_tasks')||'[]');
+let notes=JSON.parse(localStorage.getItem('nx_notes')||'[]');
+
+function save(){
+ localStorage.setItem('nx_tasks',JSON.stringify(tasks));
+ localStorage.setItem('nx_notes',JSON.stringify(notes));
+ update();
+}
+function go(id,button){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+ if(button)button.classList.add('active');
+ window.scrollTo(0,0);
+}
+function update(){
+ $('total').textContent=tasks.length;
+ let done=tasks.filter(t=>t.done).length;
+ $('completed').textContent=done;
+ $('noteCount').textContent=notes.length;
+ $('progress').textContent=tasks.length?Math.round(done/tasks.length*100)+'%':'0%';
+}
+function renderTasks(){
+ $('taskList').innerHTML='';
+ if(!tasks.length)$('taskList').textContent='No tasks yet. Add your first task!';
+ tasks.forEach((t,i)=>{
+  let d=document.createElement('div');d.className='task'+(t.done?' done':'');
+  let c=document.createElement('input');c.type='checkbox';c.checked=t.done;
+  c.onchange=()=>{tasks[i].done=c.checked;save();renderTasks()};
+  let s=document.createElement('span');s.textContent=t.text;
+  let b=document.createElement('button');b.className='delete';b.textContent='Delete';
+  b.onclick=()=>{tasks.splice(i,1);save();renderTasks()};
+  d.append(c,s,b);$('taskList').append(d);
+ });
+}
+$('taskForm').onsubmit=e=>{
+ e.preventDefault();
+ tasks.push({text:$('taskInput').value,done:false});
+ $('taskInput').value='';save();renderTasks();
+};
+function renderNotes(){
+ $('noteList').innerHTML='';
+ notes.forEach((n,i)=>{
+  let d=document.createElement('div');d.className='note';
+  let h=document.createElement('h3');h.textContent=n.title;
+  let p=document.createElement('p');p.textContent=n.body;
+  let b=document.createElement('button');b.className='btn';b.textContent='Delete';
+  b.onclick=()=>{notes.splice(i,1);save();renderNotes()};
+  d.append(h,p,b);$('noteList').append(d);
+ });
+}
+$('noteForm').onsubmit=e=>{
+ e.preventDefault();
+ notes.unshift({title:$('noteTitle').value,body:$('noteBody').value});
+ $('noteTitle').value='';$('noteBody').value='';
+ save();renderNotes();
+};
+let duration=25*60,left=25*60,timer=null;
+function display(){
+ $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+}
+function toggleTimer(){
+ if(timer){clearInterval(timer);timer=null;$('start').textContent='▶ Resume';return}
+ $('start').textContent='Ⅱ Pause';
+ timer=setInterval(()=>{
+  left--;display();
+  if(left<=0){
+   clearInterval(timer);timer=null;
+   $('start').textContent='▶ Start';
+   $('timerLabel').textContent='SESSION COMPLETE!';
+   alert('Your focus session is complete!');
+  }
+ },1000);
+}
+function resetTimer(){
+ clearInterval(timer);timer=null;left=duration;display();$('start').textContent='▶ Start';
+}
+function setTime(min){
+ duration=min*60;
+ $('timerLabel').textContent=min===5?'SHORT BREAK':'FOCUS SESSION';
+ resetTimer();
+}
+function calculate(){
+ let expr=$('calc').value.trim();
+ if(!/^[0-9+\-*/(). %]+$/.test(expr)){ $('result').textContent='Enter a valid calculation.';return}
+ try{
+  let result=Function('"use strict";return ('+expr+')')();
+  $('result').textContent='Result: '+result;
+ }catch{$('result').textContent='Invalid calculation.'}
+}
+const ideas=[
+ 'Design your own mobile application.',
+ 'Create a website for your favourite hobby.',
+ 'Learn a new computer skill.',
+ 'Write a short story about the future.',
+ 'Plan a project you can finish this weekend.'
+];
+const quotes=[
+ 'Great things begin with small steps.',
+ 'Stay curious. Keep creating.',
+ 'Consistency builds progress.',
+ 'Your ideas have potential.',
+ 'Make today count.'
+];
+function idea(){$('idea').textContent=ideas[Math.floor(Math.random()*ideas.length)]}
+function inspire(){$('quote').textContent=quotes[Math.floor(Math.random()*quotes.length)]}
+function saveName(){
+ localStorage.setItem('nx_name',$('workspace').value);
+ alert('Workspace name saved!');
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify({tasks,notes},null,2)],{type:'application/json'});
+ let a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='nexora-backup.json';a.click();
+ URL.revokeObjectURL(a.href);
+}
+function clearData(){
+ if(confirm('Delete all your saved tasks and notes?')){
+  tasks=[];notes=[];save();renderTasks();renderNotes();
+ }
+}
+let date=new Date();
+$('date').textContent=date.toLocaleDateString();
+$('greeting').textContent=date.getHours()<12?'Good morning.':date.getHours()<18?'Good afternoon.':'Good evening.';
+$('workspace').value=localStorage.getItem('nx_name')||'My Workspace';
+renderTasks();renderNotes();update();display();
+</script>
+</body>
+</html>
